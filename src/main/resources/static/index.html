@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Информационная система «Библиотека»</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Заголовок -->
+        <header class="header">
+            <h1>📚 Информационная система «Библиотека»</h1>
+            <p class="subtitle">Вариант Ж-М: поле — publishingHouse, сортировка — по убыванию, период — 14 дней</p>
+        </header>
+
+        <!-- Счётчик книг -->
+        <div class="counter-panel">
+            <div class="counter">
+                <span class="counter-icon">📖</span>
+                <span>Всего книг в таблице: </span>
+                <span id="bookCount" class="counter-value">0</span>
+            </div>
+        </div>
+
+        <!-- Панель управления -->
+        <div class="control-panel">
+            <!-- Форма добавления/редактирования книги -->
+            <div class="form-section">
+                <h2 id="formTitle">➕ Добавить книгу</h2>
+                <form id="bookForm">
+                    <input type="hidden" id="bookId">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="title">Название книги:</label>
+                            <input type="text" id="title" name="title" required placeholder="Введите название">
+                        </div>
+                        <div class="form-group">
+                            <label for="publishingHouse">Издательство:</label>
+                            <input type="text" id="publishingHouse" name="publishingHouse" required placeholder="Введите издательство">
+                        </div>
+                        <div class="form-group">
+                            <label for="issueDate">Дата выдачи студенту:</label>
+                            <input type="date" id="issueDate" name="issueDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="studentName">ФИО студента:</label>
+                            <input type="text" id="studentName" name="studentName" required placeholder="Иванов Иван Иванович">
+                        </div>
+                        <div class="form-group">
+                            <label for="returnDate">Дата сдачи книги:</label>
+                            <input type="date" id="returnDate" name="returnDate">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" id="submitBtn" class="btn btn-primary">Добавить книгу</button>
+                        <button type="button" id="cancelBtn" class="btn btn-secondary" style="display:none;">Отмена</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Панель поиска и фильтров -->
+            <div class="search-section">
+                <h2>🔍 Поиск и фильтры</h2>
+                <div class="search-grid">
+                    <div class="form-group">
+                        <label for="searchTitle">Название:</label>
+                        <input type="text" id="searchTitle" placeholder="Поиск по названию">
+                    </div>
+                    <div class="form-group">
+                        <label for="searchPublishingHouse">Издательство:</label>
+                        <input type="text" id="searchPublishingHouse" placeholder="Поиск по издательству">
+                    </div>
+                    <div class="form-group">
+                        <label for="searchStudentName">ФИО студента:</label>
+                        <input type="text" id="searchStudentName" placeholder="Поиск по ФИО">
+                    </div>
+                    <div class="form-group">
+                        <label for="searchStartDate">Дата выдачи (с):</label>
+                        <input type="date" id="searchStartDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="searchEndDate">Дата выдачи (по):</label>
+                        <input type="date" id="searchEndDate">
+                    </div>
+                </div>
+                <div class="search-actions">
+                    <button id="searchBtn" class="btn btn-primary">🔍 Найти</button>
+                    <button id="filterDateBtn" class="btn btn-info">📅 Сортировка по дате выдачи</button>
+                    <button id="period14Btn" class="btn btn-warning">📆 За 14 дней</button>
+                    <button id="resetBtn" class="btn btn-secondary">🔄 Сбросить</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Таблица книг -->
+        <div class="table-section">
+            <h2>📋 Список книг</h2>
+            <div class="table-wrapper">
+                <table id="booksTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название книги</th>
+                            <th>Издательство</th>
+                            <th>Дата выдачи</th>
+                            <th>ФИО студента</th>
+                            <th>Дата сдачи</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="booksTableBody">
+                        <!-- Данные заполняются динамически -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="noDataMessage" class="no-data" style="display:none;">
+                Нет данных для отображения
+            </div>
+        </div>
+
+        <!-- Гистограмма -->
+        <div class="histogram-section">
+            <h2>📊 Гистограмма количества выдач книг по дням</h2>
+            <div class="histogram-actions">
+                <button id="histogramAllBtn" class="btn btn-primary">Показать все</button>
+                <button id="histogram14Btn" class="btn btn-warning">За 14 дней</button>
+            </div>
+            <div id="histogramContainer" class="histogram-container">
+                <canvas id="histogramCanvas" width="900" height="400"></canvas>
+            </div>
+            <div id="histogramBars" class="histogram-bars">
+                <!-- Гистограмма на div-элементах -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно подтверждения удаления -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <h3>⚠️ Подтверждение удаления</h3>
+            <p>Вы уверены, что хотите удалить эту книгу?</p>
+            <div class="modal-actions">
+                <button id="confirmDeleteBtn" class="btn btn-danger">Удалить</button>
+                <button id="cancelDeleteBtn" class="btn btn-secondary">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
